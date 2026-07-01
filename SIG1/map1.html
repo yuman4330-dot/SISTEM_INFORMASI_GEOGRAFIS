@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_f7eabd409e39a769f19eecc29e51b9d9 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_f7eabd409e39a769f19eecc29e51b9d9" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_f7eabd409e39a769f19eecc29e51b9d9 = L.map(
+                "map_f7eabd409e39a769f19eecc29e51b9d9",
+                {
+                    center: [-5.295867, 123.150129],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 12,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_8112f9d55dcddf5c1d8002e0c111a02b = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_8112f9d55dcddf5c1d8002e0c111a02b.addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            var marker_3094161f61cca5bcae8605ea56e40660 = L.marker(
+                [-5.424209, 122.929576],
+                {
+}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            marker_3094161f61cca5bcae8605ea56e40660.bindTooltip(
+                `<div>
+                     galanti
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_318b640f2eb324e93a6ccf3a17b308a7 = L.marker(
+                [-5.195735, 123.021217],
+                {
+}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            marker_318b640f2eb324e93a6ccf3a17b308a7.bindTooltip(
+                `<div>
+                     kamaru
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var marker_a31c1de064a147e9ceccde8ac1843adc = L.marker(
+                [-5.295867, 123.150129],
+                {
+}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            marker_a31c1de064a147e9ceccde8ac1843adc.bindTooltip(
+                `<div>
+                     siomanuru
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_120cb8493d7350a6d348ecb6ec663f52 = L.polyline(
+                [[-5.424209, 122.929576], [-5.195735, 123.021217]],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "black", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            poly_line_120cb8493d7350a6d348ecb6ec663f52.bindTooltip(
+                `<div>
+                     Polyline: Garis Penghubung galanti ke kamaru
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_f36a294a5f34cab4771c415d49a23bc7 = L.polyline(
+                [[-5.424209, 122.929576], [-5.295867, 123.150129]],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "black", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            poly_line_f36a294a5f34cab4771c415d49a23bc7.bindTooltip(
+                `<div>
+                     Polyline: Garis Penghubung galanti ke siomanuru
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var poly_line_0972ba81dc77277d90f96d05e5669167 = L.polyline(
+                [[-5.195735, 123.021217], [-5.295867, 123.150129]],
+                {"bubblingMouseEvents": true, "color": "black", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "black", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 5}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            poly_line_0972ba81dc77277d90f96d05e5669167.bindTooltip(
+                `<div>
+                     Polyline: Garis Penghubung kamaru ke siomanuru
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var polygon_948aecaf71fbd921983faa5c96f2a012 = L.polygon(
+                [[-5.385, 122.915], [-5.385, 122.94], [-5.435, 122.94], [-5.435, 122.915]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "lime", "fillOpacity": 0.25, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            polygon_948aecaf71fbd921983faa5c96f2a012.bindTooltip(
+                `<div>
+                     Polygon: Batas Wilayah galanti
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var polygon_49ece551ce1f3f0ca6793aeac2b5b415 = L.polygon(
+                [[-5.166725, 123.004426], [-5.166041, 123.057941], [-5.233397, 123.052125], [-5.235449, 122.969108]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "lime", "fillOpacity": 0.25, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            polygon_49ece551ce1f3f0ca6793aeac2b5b415.bindTooltip(
+                `<div>
+                     Polygon: Batas Wilayah kamaru
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var polygon_d4fbe9be13682fc0282d1117ef720c67 = L.polygon(
+                [[-5.277919, 123.135297], [-5.275002, 123.176526], [-5.32081, 123.172932], [-5.320127, 123.132624]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "lime", "fillOpacity": 0.25, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 1.0, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_f7eabd409e39a769f19eecc29e51b9d9);
+        
+    
+            polygon_d4fbe9be13682fc0282d1117ef720c67.bindTooltip(
+                `<div>
+                     Polygon: Batas Wilayah siomanuru
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+</script>
+</html>
