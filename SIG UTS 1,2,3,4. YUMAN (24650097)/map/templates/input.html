@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+
+<title>Input Geometri</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css"/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+<style>
+body{
+    font-family:Arial;
+    margin:20px;
+}
+#map{
+    height:500px;
+    margin-top:15px;
+}
+label{
+    font-weight:bold;
+}
+</style>
+
+</head>
+<body>
+
+<h2>Tambah Data Peta Baru</h2>
+
+{% if error %}
+    <div style="color: red; background-color: #ffe6e6; padding: 10px; border: 1px solid red; margin-bottom: 15px; border-radius: 4px; font-weight: bold;">
+        {{ error }}
+    </div>
+{% endif %}
+
+<form method="POST">
+
+{% csrf_token %}
+
+<label>Nama Lokasi</label>
+<br>
+<input type="text" name="nama" required style="width:300px;">
+
+<br><br>
+
+<!-- ==================================================== -->
+<!-- DROPDOWN KATEGORI DENGAN 10 PILIHAN LENGKAP -->
+<label>Kategori</label>
+<br>
+<select id="kategori" name="kategori" required style="width:300px; padding: 4px;">
+    <option value="">-- Pilih Kategori --</option>
+    <option value="kampus">Kampus</option>
+    <option value="mesjid">Mesjid</option>
+    <option value="sekolah">Sekolah</option>
+    <option value="rumahsakit">Rumah Sakit</option>
+    <option value="wisata">Wisata</option>
+    <!-- 5 KATEGORI BARU YANG DITAMBAHKAN -->
+    <option value="gereja">Gereja</option>
+    <option value="kantorkelurahan">Kantor Kelurahan</option>
+    <option value="apotik">Apotik</option>
+    <option value="pasar">Pasar</option>
+    <option value="restoran">Restoran</option>
+</select>
+
+<br><br>
+<!-- ==================================================== -->
+
+<label>Jenis</label>
+<br>
+<select id="jenis" name="jenis">
+    <option value="Point">Point</option>
+    <option value="Polygon">Polygon</option>
+    <option value="Polyline">Polyline</option>
+</select>
+
+<input type="hidden" name="geometry" id="geometry">
+
+<div id="map"></div>
+
+<br>
+<button type="submit">
+Simpan
+</button>
+
+</form>
+
+<a href="{% url 'menu' %}">
+    <button type="button" style="background-color: #6c757d; color: white; border: none; padding: 6px 12px; cursor: pointer;">Kembali ke Menu Utama</button>
+</a>
+
+<script>
+
+var map=L.map("map").setView([-5.46,122.61],13);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+).addTo(map);
+
+var drawnItems=new L.FeatureGroup();
+map.addLayer(drawnItems);
+
+var drawControl;
+
+function buatToolbar(){
+    if(drawControl){
+        map.removeControl(drawControl);
+    }
+
+    let jenis=document.getElementById("jenis").value;
+
+    let option={
+        edit:{
+            featureGroup:drawnItems
+        },
+        draw:{
+            rectangle:false,
+            circle:false,
+            circlemarker:false,
+            marker:false,
+            polygon:false,
+            polyline:false
+        }
+    };
+
+    if(jenis=="Point"){
+        option.draw.marker=true;
+    }
+    if(jenis=="Polygon"){
+        option.draw.polygon=true;
+    }
+    if(jenis=="Polyline"){
+        option.draw.polyline=true;
+    }
+
+    drawControl=new L.Control.Draw(option);
+    map.addControl(drawControl);
+}
+
+buatToolbar();
+
+document.getElementById("jenis").addEventListener("change",function(){
+    drawnItems.clearLayers();
+    document.getElementById("geometry").value="";
+    buatToolbar();
+});
+
+map.on(L.Draw.Event.CREATED,function(e){
+    drawnItems.clearLayers();
+    drawnItems.addLayer(e.layer);
+    let geo=e.layer.toGeoJSON();
+    document.getElementById("geometry").value=JSON.stringify(geo.geometry);
+});
+
+</script>
+
+</body>
+</html>

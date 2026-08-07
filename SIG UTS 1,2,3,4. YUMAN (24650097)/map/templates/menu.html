@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu Utama - Aplikasi SIG</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 100px;
+            background-color: #f4f6f9;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            display: inline-block;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .menu-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 250px;
+            margin: 0 auto;
+        }
+        .btn {
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .btn-input {
+            background-color: #28a745;
+        }
+        .btn-input:hover {
+            background-color: #218838;
+        }
+        .btn-map {
+            background-color: #007bff;
+        }
+        .btn-map:hover {
+            background-color: #0069d9;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Aplikasi Sistem Informasi Geografis</h1>
+    
+    <div class="menu-box">
+        <!-- Pilihan 1: Input Data Peta -->
+        <a href="{% url 'input' %}" class="btn btn-input">1. Input Data Peta</a>
+        
+        <!-- Pilihan 2: Lihat Peta -->
+        <a href="{% url 'map' %}" class="btn btn-map">2. Lihat Peta yang di-Input</a>
+    </div>
+</div>
+
+</body>
+</html>

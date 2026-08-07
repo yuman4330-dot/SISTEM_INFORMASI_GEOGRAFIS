@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<title>Peta</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+body{
+    font-family:Arial;
+}
+#map{
+    height:600px;
+}
+.menu{
+    margin-bottom:15px;
+}
+.color-picker-container {
+    margin-top: 15px;
+    padding: 12px;
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+.color-section {
+    display: inline-block;
+    margin-right: 25px;
+    padding: 8px 12px;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+}
+.color-section label {
+    font-weight: bold;
+    font-size: 13px;
+}
+.color-section select, .color-section input[type="color"] {
+    cursor: pointer;
+    vertical-align: middle;
+    padding: 3px 6px;
+    margin-top: 5px;
+}
+</style>
+
+</head>
+<body>
+
+<div style="margin-bottom: 15px;">
+    <a href="{% url 'menu' %}">
+        <button type="button" style="background-color: #6c757d; color: white; border: none; padding: 6px 12px; cursor: pointer; font-family: Arial;">Kembali ke Menu Utama</button>
+    </a>
+</div>
+
+<div class="menu">
+
+    <!-- KATEGORI LOKASI -->
+    <label><b>Kategori Lokasi:</b></label><br>
+    <label><input type="checkbox" class="filter-kategori" value="kampus"> Kampus</label>
+    <label><input type="checkbox" class="filter-kategori" value="mesjid"> Mesjid</label>
+    <label><input type="checkbox" class="filter-kategori" value="sekolah"> Sekolah</label>
+    <label><input type="checkbox" class="filter-kategori" value="rumahsakit"> Rumah Sakit</label>
+    <label><input type="checkbox" class="filter-kategori" value="wisata"> Wisata</label>
+    <label><input type="checkbox" class="filter-kategori" value="gereja"> Gereja</label>
+    <label><input type="checkbox" class="filter-kategori" value="kantorkelurahan"> Kantor Kelurahan</label>
+    <label><input type="checkbox" class="filter-kategori" value="apotik"> Apotik</label>
+    <label><input type="checkbox" class="filter-kategori" value="pasar"> Pasar</label>
+    <label><input type="checkbox" class="filter-kategori" value="restoran"> Restoran</label>
+
+    <br><br>
+
+    <!-- JENIS GEOMETRI -->
+    <label><b>Jenis Geometri:</b></label><br>
+    <label><input type="checkbox" class="filter-jenis" value="Point"> Point</label>
+    <label><input type="checkbox" class="filter-jenis" value="Polygon"> Polygon</label>
+    <label><input type="checkbox" class="filter-jenis" value="Polyline"> Polyline</label>
+
+    <!-- MENU EDIT WARNA DAN SIMPAN KE DATABASE -->
+    <div class="color-picker-container">
+        <label style="font-size: 15px;"><b>Edit & Simpan Warna ke Database:</b></label><br><br>
+        
+        <div class="color-section">
+            <label style="color: #0056b3;">🔷 POLYGON</label><br>
+            <label for="selectPolygon">Pilih Objek:</label><br>
+            <select id="selectPolygon">
+                <option value="">-- Pilih Polygon --</option>
+            </select>
+            <input type="color" id="colorPolygon" value="#0000FF">
+        </div>
+
+        <div class="color-section">
+            <label style="color: #c82333;">🔴 POLYLINE</label><br>
+            <label for="selectPolyline">Pilih Objek:</label><br>
+            <select id="selectPolyline">
+                <option value="">-- Pilih Polyline --</option>
+            </select>
+            <input type="color" id="colorPolyline" value="#FF0000">
+        </div>
+    </div>
+
+</div>
+
+<div id="map"></div>
+
+<script>
+
+var map = L.map("map").setView(
+    [-5.46, 122.61],
+    13
+);
+
+var defaultPolygonColor = "#0000FF";
+var defaultPolylineColor = "#FF0000";
+
+// =====================
+// BASE MAP
+// =====================
+L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        maxZoom:19,
+        attribution:'&copy; OpenStreetMap'
+    }
+).addTo(map);
+
+// ====================================================
+// FUNGSI HITUNG PANJANG POLYLINE
+// ====================================================
+function getPolylineLength(layer) {
+    let latlngs = layer.getLatLngs();
+    let totalDistance = 0;
+    
+    if (Array.isArray(latlngs[0])) {
+        latlngs = latlngs[0];
+    }
+
+    for (let i = 0; i < latlngs.length - 1; i++) {
+        totalDistance += latlngs[i].distanceTo(latlngs[i + 1]);
+    }
+
+    if (totalDistance >= 1000) {
+        return (totalDistance / 1000).toFixed(2) + " km (" + totalDistance.toFixed(0) + " m)";
+    } else {
+        return totalDistance.toFixed(0) + " meter";
+    }
+}
+
+// ====================================================
+// FUNGSI HITUNG LUAS POLYGON
+// ====================================================
+function getPolygonArea(layer) {
+    let latlngs = layer.getLatLngs()[0];
+    if (Array.isArray(latlngs[0])) {
+        latlngs = latlngs[0];
+    }
+    
+    let radius = 6378137;
+    let area = 0;
+
+    if (latlngs.length > 2) {
+        for (let i = 0; i < latlngs.length; i++) {
+            let p1 = latlngs[i];
+            let p2 = latlngs[(i + 1) % latlngs.length];
+
+            let radP1Lat = p1.lat * Math.PI / 180;
+            let radP2Lat = p2.lat * Math.PI / 180;
+            let radP1Lng = p1.lng * Math.PI / 180;
+            let radP2Lng = p2.lng * Math.PI / 180;
+
+            area += (radP2Lng - radP1Lng) * (2 + Math.sin(radP1Lat) + Math.sin(radP2Lat));
+        }
+        area = Math.abs(area * radius * radius / 2);
+    }
+
+    let hektar = (area / 10000).toFixed(2);
+    if (area >= 10000) {
+        return hektar + " Ha (" + area.toLocaleString('id-ID', {maximumFractionDigits: 0}) + " m²)";
+    } else {
+        return area.toFixed(0) + " m²";
+    }
+}
+
+// =====================
+// LAYER GEOJSON
+// =====================
+var layer = L.geoJSON(null, {
+
+    style: function(feature){
+        let jenis = feature.properties.jenis;
+        let dbColor = feature.properties.warna;
+
+        if(jenis === "Polygon"){
+            let color = dbColor ? dbColor : defaultPolygonColor;
+            return {
+                color: color,
+                weight: 2,
+                fillColor: color,
+                fillOpacity: 0.4
+            };
+        }
+        if(jenis === "Polyline"){
+            let color = dbColor ? dbColor : defaultPolylineColor;
+            return {
+                color: color,
+                weight: 5,
+                opacity: 1
+            };
+        }
+        return {};
+    },
+
+    pointToLayer: function(feature, latlng){
+        return L.circleMarker(
+            latlng,
+            {
+                radius: 8,
+                fillColor: "green",
+                color: "transparent",
+                weight: 0,
+                fillOpacity: 1
+            }
+        );
+    },
+
+    onEachFeature: function(feature, layer){
+        let katRaw = feature.properties.kategori || "-";
+        let katTeks = katRaw.charAt(0).toUpperCase() + katRaw.slice(1);
+        let jenis = feature.properties.jenis;
+
+        // Ambil data nilai dari backend (database)
+        let dbPanjang = feature.properties.panjang_jalan;
+        let dbLuas = feature.properties.luas_wilayah;
+
+        let popupContent = "<b>" + feature.properties.nama + "</b><br>" +
+                           "Kategori : " + katTeks + "<br>" +
+                           "Jenis : " + jenis + "<br>";
+
+        layer.on('click', function() {
+            let infoTambahan = "";
+
+            // LOGIKA PEMISAHAN KETERANGAN BERDASARKAN GEOMETRI
+            if (jenis === "Polygon") {
+                let luasDisplay = dbLuas ? dbLuas : getPolygonArea(layer);
+                infoTambahan = "Luas Wilayah : " + luasDisplay;
+            } else if (jenis === "Polyline") {
+                let panjangDisplay = dbPanjang ? dbPanjang : getPolylineLength(layer);
+                infoTambahan = "Panjang Wilayah : " + panjangDisplay;
+            }
+
+            // Tampilkan Popup
+            layer.bindPopup(popupContent + infoTambahan).openPopup();
+        });
+
+        layer.bindPopup(popupContent);
+
+        layer.bindTooltip(
+            feature.properties.nama + " (" + katTeks + ")",
+            {
+                permanent: false,
+                direction: "top"
+            }
+        );
+    }
+
+}).addTo(map);
+
+// =====================
+// UPDATE DROPDOWN MENGGUNAKAN ID DATABASE
+// =====================
+function updateDropdowns() {
+    let selectPoly = document.getElementById("selectPolygon");
+    let selectLine = document.getElementById("selectPolyline");
+
+    let valPoly = selectPoly.value;
+    let valLine = selectLine.value;
+
+    selectPoly.innerHTML = '<option value="">-- Pilih Polygon --</option>';
+    selectLine.innerHTML = '<option value="">-- Pilih Polyline --</option>';
+
+    layer.eachLayer(function(l) {
+        if (l.feature && l.feature.properties) {
+            let id = l.feature.properties.id;
+            let nama = l.feature.properties.nama;
+            let jenis = l.feature.properties.jenis;
+
+            let opt = document.createElement("option");
+            opt.value = id;
+            opt.textContent = nama;
+
+            if (jenis === "Polygon") {
+                if (id == valPoly) opt.selected = true;
+                selectPoly.appendChild(opt);
+            } else if (jenis === "Polyline") {
+                if (id == valLine) opt.selected = true;
+                selectLine.appendChild(opt);
+            }
+        }
+    });
+}
+
+// =====================
+// FUNGSI SIMPAN WARNA KE DATABASE VIA FETCH API
+// =====================
+function saveColorToDatabase(idDB, newColor) {
+    if(!idDB) return;
+
+    fetch("/update-warna/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            id: idDB,
+            warna: newColor
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.status === "success") {
+            console.log("Warna berhasil disimpan di Database untuk ID:", idDB);
+        } else {
+            console.error("Gagal menyimpan:", data.message);
+        }
+    })
+    .catch(err => console.error("Error API:", err));
+}
+
+// =====================
+// REFRESH WARNA LOKAL PADA PETA
+// =====================
+function applyColorToMap(idDB, newColor) {
+    layer.eachLayer(function(l) {
+        if (l.feature && l.feature.properties.id == idDB) {
+            l.feature.properties.warna = newColor;
+            let jenis = l.feature.properties.jenis;
+            
+            if (jenis === "Polygon") {
+                l.setStyle({ color: newColor, fillColor: newColor });
+            } else if (jenis === "Polyline") {
+                l.setStyle({ color: newColor });
+            }
+        }
+    });
+}
+
+// =====================
+// LOAD DATA GEOJSON
+// =====================
+function loadData(){
+
+    layer.clearLayers();
+
+    let kategori = [];
+    document.querySelectorAll(".filter-kategori:checked").forEach(function(cb){
+        kategori.push(cb.value);
+    });
+
+    let jenis = [];
+    document.querySelectorAll(".filter-jenis:checked").forEach(function(cb){
+        jenis.push(cb.value);
+    });
+
+    if (kategori.length === 0 || jenis.length === 0) {
+        updateDropdowns();
+        return; 
+    }
+
+    let params = new URLSearchParams();
+    kategori.forEach(k => params.append("kategori", k));
+    jenis.forEach(j => params.append("jenis", j));
+
+    fetch("/data/?" + params.toString())
+    .then(response => response.json())
+    .then(data => {
+        layer.addData(data);
+        updateDropdowns();
+
+        if (layer.getLayers().length > 0) {
+            let bounds = layer.getBounds();
+            if (bounds.isValid()) {
+                map.fitBounds(bounds, { padding: [50, 50] });
+            } else {
+                let lokasiSatuTitik = layer.getLayers()[0].getLatLng();
+                map.setView(lokasiSatuTitik, 15);
+            }
+        }
+    })
+    .catch(error => console.log("Error:", error));
+}
+
+// =====================
+// LISTENERS & EVENT HANDLERS
+// =====================
+document.querySelectorAll(".filter-kategori, .filter-jenis").forEach(cb => {
+    cb.addEventListener("change", loadData);
+});
+
+document.getElementById("selectPolygon").addEventListener("change", function() {
+    let selectedId = this.value;
+    layer.eachLayer(function(l) {
+        if(l.feature && l.feature.properties.id == selectedId) {
+            let warnaAda = l.feature.properties.warna || defaultPolygonColor;
+            document.getElementById("colorPolygon").value = warnaAda;
+        }
+    });
+});
+
+document.getElementById("selectPolyline").addEventListener("change", function() {
+    let selectedId = this.value;
+    layer.eachLayer(function(l) {
+        if(l.feature && l.feature.properties.id == selectedId) {
+            let warnaAda = l.feature.properties.warna || defaultPolylineColor;
+            document.getElementById("colorPolyline").value = warnaAda;
+        }
+    });
+});
+
+document.getElementById("colorPolygon").addEventListener("change", function() {
+    let selectedId = document.getElementById("selectPolygon").value;
+    let newColor = this.value;
+
+    if(selectedId) {
+        applyColorToMap(selectedId, newColor);
+        saveColorToDatabase(selectedId, newColor);
+    } else {
+        alert("Pilih salah satu objek Polygon terlebih dahulu!");
+    }
+});
+
+document.getElementById("colorPolyline").addEventListener("change", function() {
+    let selectedId = document.getElementById("selectPolyline").value;
+    let newColor = this.value;
+
+    if(selectedId) {
+        applyColorToMap(selectedId, newColor);
+        saveColorToDatabase(selectedId, newColor);
+    } else {
+        alert("Pilih salah satu objek Polyline terlebih dahulu!");
+    }
+});
+
+// LOAD AWAL
+loadData();
+
+</script>
+</body>
+</html>
